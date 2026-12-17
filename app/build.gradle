@@ -3,6 +3,8 @@ plugins {
 }
 
 def appName = project.findProperty("APP_NAME") ?: "My App"
+def appVerCode = (project.findProperty("APP_VERSION_CODE") ?: "1").toInteger()
+def appVerName = project.findProperty("APP_VERSION_NAME") ?: "1.0"
 def appUrl = project.findProperty("APP_URL") ?: "https://example.com"
 def appHost = project.findProperty("APP_HOST") ?: "example.com"
 
@@ -14,8 +16,8 @@ android {
         applicationId "com.rgvikramjeet.king"
         minSdk 21
         targetSdk 34
-        versionCode (project.findProperty("APP_VERSION_CODE") ?: "1").toInteger()
-        versionName project.findProperty("APP_VERSION_NAME") ?: "1.0"
+        versionCode appVerCode
+        versionName appVerName
 
         resValue "string", "app_name", appName
         buildConfigField "String", "APP_URL", "\"${appUrl}\""
