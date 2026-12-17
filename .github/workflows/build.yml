@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -48,7 +48,20 @@ jobs:
           ls -l app/keystore.jks
 
       - name: Build release APK
-        run: gradle :app:assembleRelease --no-daemon --console=plain --stacktrace 2>&1 | tee -a /tmp/build.log
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease --no-daemon --console=plain --stacktrace 2>&1 | tee -a /tmp/build.log
+
+      - name: Verify APK exists
+        shell: bash
+        run: |
+          APK=$(find app/build/outputs/apk -name "*.apk" | head -1)
+          if [ -z "$APK" ]; then
+            echo "APK nahi bana - build ne output nahi diya"
+            exit 1
+          fi
+          ls -lh "$APK"
 
       - name: List APK
         if: always()
