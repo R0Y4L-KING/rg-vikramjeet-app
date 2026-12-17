@@ -210,16 +210,37 @@ public class MainActivity extends AppCompatActivity {
         Uri u = Uri.parse(url);
         String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
         String host = u.getHost() == null ? "" : u.getHost().toLowerCase();
-        if ((scheme.equals("http") || scheme.equals("https"))
-                && (host.equals(BuildConfig.APP_HOST)
-                || host.endsWith("." + BuildConfig.APP_HOST))) {
+
+        // Telegram aur WhatsApp links bahar app me kholo
+        boolean messaging = host.equals("wa.me")
+                || host.endsWith("whatsapp.com")
+                || host.equals("t.me")
+                || host.endsWith("telegram.me")
+                || host.endsWith("telegram.org")
+                || scheme.equals("tg")
+                || scheme.equals("whatsapp");
+
+        if (messaging) {
+            return openInApp(u);
+        }
+
+        // baaki saare http/https page app ke andar hi khulenge
+        if (scheme.equals("http") || scheme.equals("https")
+                || scheme.equals("about") || scheme.equals("data")
+                || scheme.equals("blob") || scheme.equals("javascript")) {
             return false;
         }
-        if (!scheme.equals("http") && !scheme.equals("https") && !scheme.equals("tg")
-                && !scheme.equals("whatsapp") && !scheme.equals("tel") && !scheme.equals("mailto")
-                && !scheme.equals("intent") && !scheme.equals("upi")) {
-            return false;
+
+        // dialer, mail, UPI, intent jaise links phone ki app me
+        if (scheme.equals("tel") || scheme.equals("mailto") || scheme.equals("upi")
+                || scheme.equals("intent") || scheme.equals("sms") || scheme.equals("market")) {
+            return openInApp(u);
         }
+
+        return false;
+    }
+
+    private boolean openInApp(Uri u) {
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, u);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
