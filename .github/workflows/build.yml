@@ -71,3 +71,14 @@ jobs:
           git add -f build-log.txt
           git commit -m "ci: build log [skip ci]" || true
           git push origin HEAD:main || echo "log push failed"
+
+      - name: Publish release with APK
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(find app/build/outputs/apk -name "*.apk" | head -1)
+          if [ -z "$APK" ]; then echo "koi apk nahi mila"; exit 0; fi
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" "$APK#$(basename "$APK")"             --title "APK build ${{ github.run_number }}"             --notes "Auto-generated build. Sign it before installing." || true
+          echo "release: $TAG"
