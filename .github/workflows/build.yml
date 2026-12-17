@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,14 +35,11 @@ jobs:
 
       - name: Show toolchain
         run: |
-          java -version
-          gradle --version
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls "$ANDROID_HOME" || true
-          ls "$ANDROID_HOME/platforms" || true
-          echo "--- gradle.properties ---"
-          cat gradle.properties
+          java -version 2>&1 | tee -a /tmp/build.log
+          gradle --version 2>&1 | tee -a /tmp/build.log
+          echo "ANDROID_HOME=$ANDROID_HOME" | tee -a /tmp/build.log
+          ls "$ANDROID_HOME/platforms" 2>&1 | tee -a /tmp/build.log
+          ls "$ANDROID_HOME/build-tools" 2>&1 | tee -a /tmp/build.log
 
       - name: Decode keystore
         if: env.KEYSTORE_B64 != ''
@@ -48,11 +48,11 @@ jobs:
           ls -l app/keystore.jks
 
       - name: Build release APK
-        run: gradle :app:assembleRelease --no-daemon --stacktrace --info
+        run: gradle :app:assembleRelease --no-daemon --console=plain --stacktrace 2>&1 | tee -a /tmp/build.log
 
       - name: List APK
         if: always()
-        run: find app/build/outputs -name "*.apk" -exec ls -lh {} \; || true
+        run: find app/build/outputs -name "*.apk" -exec ls -lh {} \; 2>&1 | tee -a /tmp/build.log || true
 
       - name: Upload APK
         if: always()
@@ -61,3 +61,13 @@ jobs:
           name: apk
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: warn
+
+      - name: Commit build log on failure
+        if: failure()
+        run: |
+          tail -c 30000 /tmp/build.log > build-log.txt || true
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git add -f build-log.txt
+          git commit -m "ci: build log [skip ci]" || true
+          git push || true
