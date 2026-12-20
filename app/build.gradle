@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+}
+
+def appName = project.findProperty("APP_NAME") ?: "My App"
+def appVerCode = (project.findProperty("APP_VERSION_CODE") ?: "1").toInteger()
+def appVerName = project.findProperty("APP_VERSION_NAME") ?: "1.0"
+def appUrl = project.findProperty("APP_URL") ?: "https://example.com"
+def appHost = project.findProperty("APP_HOST") ?: "example.com"
+
+android {
+    namespace 'com.studyadda.king'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.studyadda.king"
+        minSdk 21
+        targetSdk 34
+        versionCode appVerCode
+        versionName appVerName
+
+        resValue "string", "app_name", appName
+        buildConfigField "String", "APP_URL", "\"${appUrl}\""
+        buildConfigField "String", "APP_HOST", "\"${appHost}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            if (file('keystore.jks').exists()) {
+                storeFile file('keystore.jks')
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (file('keystore.jks').exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.9.2'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'com.google.android.material:material:1.12.0'
+}
