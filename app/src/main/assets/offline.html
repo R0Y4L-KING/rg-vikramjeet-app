@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rozgar With Ankit - Offline</title>
+<style>
+  @font-face { font-family: 'Mont'; src: url('fonts/Montserrat.ttf'); font-weight: 100 900; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: 'Mont', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(120% 90% at 50% 0%, #4A0C10 0%, #240A0C 55%, #120A0B 100%);
+    color: #FDF3EC; display: flex; align-items: center; justify-content: center;
+    padding: 28px; text-align: center;
+  }
+  .card { max-width: 420px; width: 100%; }
+  .badge {
+    width: 108px; height: 108px; margin: 0 auto 26px; border-radius: 34px;
+    background: linear-gradient(150deg, #FF5A4E, #B0121A);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 18px 40px rgba(224, 36, 43, .32);
+  }
+  .badge svg { width: 54px; height: 54px; }
+  h1 { font-size: 24px; font-weight: 800; margin: 0 0 10px; letter-spacing: -.02em; }
+  p { font-size: 14.5px; line-height: 1.65; color: #E8C2A8; margin: 0 0 6px; }
+  button {
+    margin-top: 26px; width: 100%; padding: 16px; border: 0; border-radius: 16px;
+    font-family: inherit; font-size: 15.5px; font-weight: 700; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #E0242B, #FF7A4A);
+    box-shadow: 0 12px 28px rgba(224, 36, 43, .3);
+  }
+  button:active { transform: scale(.98); }
+  ul { text-align: left; margin: 22px 0 0; padding: 0 0 0 18px; color: #C99E8C; font-size: 13.5px; line-height: 1.9; }
+  .foot { margin-top: 26px; font-size: 12px; color: #8E6E62; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="7" width="19" height="13" rx="2.5"/>
+        <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/>
+        <path d="M2.5 12.5h19"/>
+      </svg>
+    </div>
+    <h1>Internet nahi hai</h1>
+    <p>Rozgar With Ankit ko chalane ke liye internet chahiye. Aapka connection band hai ya signal kamzor hai.</p>
+    <button onclick="retry()">Dobara koshish karo</button>
+    <ul>
+      <li>Mobile data ya Wi-Fi chalu hai, check karo</li>
+      <li>Airplane mode band hai, dekh lo</li>
+      <li>Thodi der baad phir try karo</li>
+    </ul>
+    <div class="foot">Rozgar With Ankit</div>
+  </div>
+<script>
+  function retry() {
+    if (window.AndroidBridge && AndroidBridge.retry) { AndroidBridge.retry(); }
+    else { location.reload(); }
+  }
+</script>
+</body>
+</html>
